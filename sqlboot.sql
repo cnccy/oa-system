@@ -1,0 +1,96 @@
+
+CREATE DATABASE oa_system DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE oa_system;
+CREATE TABLE sys_dept (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '部门ID',
+    dept_name VARCHAR(50) NOT NULL COMMENT '部门名称',
+    parent_id BIGINT DEFAULT 0 COMMENT '父部门ID，0为顶级部门',
+    sort INT DEFAULT 0 COMMENT '排序号',
+    STATUS TINYINT DEFAULT 1 COMMENT '状态 1正常 0禁用',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='部门表';
+
+CREATE TABLE sys_user (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '用户ID',
+    username VARCHAR(30) NOT NULL UNIQUE COMMENT '登录账号',
+    PASSWORD VARCHAR(100) NOT NULL COMMENT '密码（加密存储）',
+    nickname VARCHAR(50) NOT NULL COMMENT '昵称/姓名',
+    dept_id BIGINT COMMENT '所属部门ID',
+    phone VARCHAR(20) COMMENT '手机号',
+    email VARCHAR(50) COMMENT '邮箱',
+    STATUS TINYINT DEFAULT 1 COMMENT '状态 1正常 0禁用',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
+CREATE TABLE sys_role (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '角色ID',
+    role_name VARCHAR(50) NOT NULL COMMENT '角色名称',
+    role_code VARCHAR(50) NOT NULL UNIQUE COMMENT '角色标识（如admin、employee）',
+    remark VARCHAR(200) COMMENT '角色备注',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='角色表';
+
+
+CREATE TABLE sys_user_role (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    role_id BIGINT NOT NULL COMMENT '角色ID',
+    UNIQUE KEY uk_user_role (user_id,role_id)
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='用户角色关联表';
+
+CREATE TABLE sys_menu (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT '菜单ID',
+    menu_name VARCHAR(50) NOT NULL COMMENT '菜单名称',
+    parent_id BIGINT DEFAULT 0 COMMENT '父菜单ID',
+    path VARCHAR(100) COMMENT '前端路由地址',
+    component VARCHAR(100) COMMENT '前端组件路径',
+    perms VARCHAR(100) COMMENT '权限标识',
+    TYPE TINYINT COMMENT '类型 1菜单 2按钮',
+    sort INT DEFAULT 0 COMMENT '排序',
+    STATUS TINYINT DEFAULT 1 COMMENT '状态'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='菜单表';
+CREATE TABLE sys_role_menu (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    role_id BIGINT NOT NULL COMMENT '角色ID',
+    menu_id BIGINT NOT NULL COMMENT '菜单ID',
+    UNIQUE KEY uk_role_menu (role_id,menu_id)
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='角色菜单关联表';
+
+
+CREATE TABLE sys_attendance (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    clock_in_time DATETIME COMMENT '签到时间',
+    clock_out_time DATETIME COMMENT '签退时间',
+    attendance_date DATE NOT NULL COMMENT '考勤日期',
+    STATUS TINYINT COMMENT '考勤状态 1正常 2迟到 3早退 4缺勤'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='考勤表';
+
+CREATE TABLE sys_approval (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    apply_user_id BIGINT NOT NULL COMMENT '申请人ID',
+    approval_type TINYINT NOT NULL COMMENT '类型 1请假 2出差',
+    start_time DATETIME NOT NULL COMMENT '开始时间',
+    end_time DATETIME NOT NULL COMMENT '结束时间',
+    reason VARCHAR(500) COMMENT '申请原因',
+    audit_user_id BIGINT COMMENT '审批人ID',
+    audit_status TINYINT DEFAULT 0 COMMENT '状态 0待审批 1通过 2驳回',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='审批申请表';
+
+CREATE TABLE sys_meeting (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    meeting_name VARCHAR(100) NOT NULL COMMENT '会议名称',
+    room_id BIGINT NOT NULL COMMENT '会议室ID',
+    start_time DATETIME NOT NULL COMMENT '开始时间',
+    end_time DATETIME NOT NULL COMMENT '结束时间',
+    host_user_id BIGINT NOT NULL COMMENT '主持人ID',
+    meeting_desc VARCHAR(500) COMMENT '会议描述',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='会议表';
+
+CREATE TABLE sys_meeting_room (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    room_name VARCHAR(50) NOT NULL COMMENT '会议室名称',
+    capacity INT COMMENT '容纳人数',
+    STATUS TINYINT DEFAULT 1 COMMENT '状态 1可用 0占用/停用'
+) ENGINE=INNODB DEFAULT CHARSET=utf8mb4 COMMENT='会议室表';
